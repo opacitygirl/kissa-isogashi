@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>喫茶 いそがし</title>
+<meta name="description" content="お客さんの注文どおりにメニューを出して、片付けまでこなす喫茶店ゲーム。スマホで遊べて、得点は全体ランキングにのります。">
+<meta property="og:title" content="喫茶 いそがし">
+<meta property="og:description" content="注文をさばいて、席を片付けて、チップを稼ごう。スマホで遊べる喫茶店ゲーム。全体ランキングつき。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#5b3a29">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="hud-title">☕ 喫茶 いそがし</div>
+    <div class="hud-stats">
+      <span id="hud-time" title="残り時間">⏱ --</span>
+      <span id="hud-score" title="スコア">0点</span>
+      <span id="hud-hearts" title="ハート">❤️❤️❤️</span>
+      <span id="hud-combo" title="コンボ"></span>
+    </div>
+    <div class="hud-buttons">
+      <button id="btn-sound" type="button" aria-label="音のオン・オフ">🔊</button>
+      <button id="btn-pause" type="button" aria-label="休憩">⏸</button>
+    </div>
+  </header>
+
+  <div id="rush-banner" hidden>🔥 ラッシュタイム！チップ2倍 🔥</div>
+  <div id="message" aria-live="polite">開店の準備中…</div>
+
+  <main id="floor" aria-label="店内">
+    <div id="kitchen">
+      <span class="kitchen-label">厨房</span>
+      <span class="stove"></span><span class="stove"></span><span class="stove"></span>
+      <span class="shelf">🍰 🍮 🥧</span>
+    </div>
+    <div id="counter"><span>カウンター</span><span class="counter-items">☕ 🫖 🍽️</span></div>
+    <div id="tables"></div>
+    <div id="entrance">入口 🚪</div>
+    <div class="plant plant-left">🪴</div>
+    <div class="plant plant-right">🪴</div>
+  </main>
+
+  <section id="tray-bar">
+    <div id="order-detail">席をタップして注文を選んでね</div>
+    <div id="tray-row">
+      <div id="tray" aria-label="トレイ"></div>
+      <button id="btn-clear" type="button">空に</button>
+      <button id="btn-serve" type="button">提供 ▶</button>
+    </div>
+  </section>
+
+  <nav id="menu" aria-label="メニュー"></nav>
+</div>
+
+<!-- タイトル画面 -->
+<div id="title-screen" class="overlay">
+  <div class="panel">
+    <h1>☕ 喫茶 いそがし</h1>
+    <p class="lead">注文どおりにメニューを出して、帰った席は片付けよう。<br>早く正確だとチップとコンボが伸びるよ。</p>
+    <div class="howto">
+      <p>① 席をタップして注文を選ぶ</p>
+      <p>② メニューをタップしてトレイにのせる</p>
+      <p>③「提供」で出す。汚れた席はタップで片付け</p>
+    </div>
+    <div class="difficulty" role="group" aria-label="難易度">
+      <button type="button" data-difficulty="yuttari">ゆったり<br><small>4席・120秒</small></button>
+      <button type="button" data-difficulty="futsuu">ふつう<br><small>6席・90秒</small></button>
+      <button type="button" data-difficulty="ooisogashi">大忙し<br><small>8席・90秒</small></button>
+    </div>
+    <button id="btn-start" type="button" class="primary">開店する</button>
+    <h2>🏆 全体ランキング</h2>
+    <div class="rank-tabs" role="group" aria-label="ランキング難易度">
+      <button type="button" data-rank="yuttari">ゆったり</button>
+      <button type="button" data-rank="futsuu">ふつう</button>
+      <button type="button" data-rank="ooisogashi">大忙し</button>
+    </div>
+    <ol id="title-ranking" class="ranking"><li class="rank-empty">読み込み中…</li></ol>
+  </div>
+</div>
+
+<!-- 休憩 -->
+<div id="pause-screen" class="overlay" hidden>
+  <div class="panel small">
+    <h2>☕ 休憩中</h2>
+    <p>ひと息ついてね。</p>
+    <button id="btn-resume" type="button" class="primary">営業に戻る</button>
+    <button id="btn-quit" type="button">閉店してタイトルへ</button>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div id="result-screen" class="overlay" hidden>
+  <div class="panel">
+    <h2 id="result-heading">閉店！</h2>
+    <p id="result-title" class="result-title"></p>
+    <dl id="result-stats"></dl>
+    <form id="score-form">
+      <label for="player-name">名前（12文字まで）</label>
+      <div class="name-row">
+        <input id="player-name" type="text" maxlength="12" autocomplete="nickname" placeholder="なまえ">
+        <button id="btn-submit-score" type="submit" class="primary">ランキングに登録</button>
+      </div>
+      <p id="submit-note" aria-live="polite"></p>
+    </form>
+    <h3>🏆 全体ランキング（<span id="result-rank-diff"></span>）</h3>
+    <ol id="result-ranking" class="ranking"><li class="rank-empty">まだ記録がありません</li></ol>
+    <div class="result-buttons">
+      <button id="btn-again" type="button" class="primary">もう一度営業</button>
+      <button id="btn-to-title" type="button">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
